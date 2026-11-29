@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Download, ArrowRight } from "lucide-react";
-import profileImg from "../assets/ziad.png";
+import profileImg from "../assets/ziad.webp";
+import { GithubIcon } from "./GithubIcon";
 
 export const Hero = () => {
     return (
@@ -54,6 +55,18 @@ export const Hero = () => {
                             >
                                 Download CV
                                 <Download size={20} className="group-hover:translate-y-1 transition-transform" />
+                            </motion.a>
+                            <motion.a
+                                href="https://github.com/ZiadEid-dev"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn-secondary group"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                aria-label="GitHub profile"
+                            >
+                                <GithubIcon size={20} />
+                                GitHub
                             </motion.a>
                         </div>
                     </motion.div>

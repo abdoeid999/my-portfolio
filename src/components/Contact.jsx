@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Phone, Download, Send, CheckCircle, AlertCircle } from "lucide-react";
 import emailjs from '@emailjs/browser';
+import { GithubIcon } from "./GithubIcon";
 
 const LinkedinIcon = ({ size }) => (
     <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -100,6 +101,16 @@ export const Contact = () => {
                                     <div>
                                         <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">LinkedIn</span>
                                         <span className="font-semibold text-lg">ziad-eid</span>
+                                    </div>
+                                </a>
+
+                                <a href="https://github.com/ZiadEid-dev" target="_blank" rel="noreferrer" className="flex items-center gap-5 text-slate-300 hover:text-accent transition-all group/item">
+                                    <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-accent group-hover/item:bg-accent/20 transition-all group-hover/item:scale-110">
+                                        <GithubIcon size={24} />
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">GitHub</span>
+                                        <span className="font-semibold text-lg">ZiadEid-dev</span>
                                     </div>
                                 </a>
                             </div>

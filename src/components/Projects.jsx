@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FolderGit2, X, Maximize2, Crosshair, Cpu, Wrench } from "lucide-react";
+import { FolderGit2, X, Maximize2, Crosshair, Cpu, Wrench, Box } from "lucide-react";
 import A1 from "../assets/A1.jpeg";
 import sc4 from "../assets/sc4.jpeg";
 import car1_g from "../assets/car1_g.jpeg";
-import ZA from "../assets/ZA.jpeg";
+import ZA from "../assets/ZA.webp";
+import dicomMesh from "../assets/dicom-mesh.webp";
+import { GithubIcon } from "./GithubIcon";
 
 const ProjectImage = ({ src, alt, className, loading }) => {
     const [isLoaded, setIsLoaded] = useState(false);
@@ -75,8 +77,27 @@ const bentoProjects = [
         specs: "Powered by 48V LiFePo4 system with dual high-torque hub motors. Features lightweight fiberglass body sculpted via MATLAB aerodynamic modeling.",
         tech: ["MATLAB", "LiFePo4 Battery", "Aerodynamics", "Project Management"],
         image: car1_g,
-        spanClass: "md:col-span-1 lg:col-span-1 md:row-span-1", 
+        spanClass: "md:col-span-1 lg:col-span-1 md:row-span-1",
         icon: <Wrench size={24} />,
+    },
+    {
+        id: "p4",
+        title: "DICOM to 3D Mesh",
+        role: "Open Source · Python",
+        summary: "Turns CT and dental CBCT scans into 3D bone and tooth models ready for printing or CAD.",
+        description: "A Python tool that reads a folder of DICOM slices, reconstructs the 3D volume in real-world millimetres, and extracts bone and tooth surfaces as a PLY mesh using Marching Cubes.",
+        achievements: [
+            "Converts a 512×512×140 CT scan into a 1.5-million-triangle mesh in about 3 seconds.",
+            "Handles real scanner exports: files without extensions, multi-frame CBCT, and compressed DICOM.",
+            "Calibrates to Hounsfield Units and measures true slice spacing for accurate 3D proportions."
+        ],
+        specs: "Python with pydicom for DICOM parsing, NumPy for volume processing and scikit-image Marching Cubes for surface extraction. Exports ASCII PLY compatible with MeshLab, Blender and CAD tools.",
+        tech: ["Python", "DICOM", "CBCT", "NumPy", "scikit-image", "Marching Cubes"],
+        image: dicomMesh,
+        imageClass: "aspect-video md:aspect-[32/9]",
+        github: "https://github.com/ZiadEid-dev/dicom-to-3d-mesh",
+        spanClass: "md:col-span-3 lg:col-span-3 md:row-span-1",
+        icon: <Box size={24} />,
     }
 ];
 
@@ -126,7 +147,7 @@ export const Projects = () => {
                             aria-label={`View details for ${project.title}`}
                         >
                             {/* Strict Aspect Ratio Image Container */}
-                            <div className="relative w-full aspect-video border-b border-[#38BDF8]/20 bg-[#0B1215] flex items-center justify-center p-4 shadow-[inset_0px_0px_20px_rgba(56,189,248,0.1)]">
+                            <div className={`relative w-full ${project.imageClass || "aspect-video"} border-b border-[#38BDF8]/20 bg-[#0B1215] flex items-center justify-center p-4 shadow-[inset_0px_0px_20px_rgba(56,189,248,0.1)]`}>
                                     <ProjectImage 
                                         src={project.image} 
                                         alt={project.title} 
@@ -266,6 +287,17 @@ export const Projects = () => {
                                     </div>
                                     
                                     <div className="mt-auto pt-8 border-t border-white/5">
+                                        {selectedProject.github && (
+                                            <a
+                                                href={selectedProject.github}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="btn-primary inline-flex items-center gap-2 mb-6"
+                                            >
+                                                <GithubIcon size={20} />
+                                                View Code on GitHub
+                                            </a>
+                                        )}
                                         <div className="flex flex-wrap gap-2">
                                             {selectedProject.tech.map((tech, i) => (
                                                 <span key={i} className="text-[10px] font-bold text-[#38BDF8] bg-[#38BDF8]/5 border border-[#38BDF8]/10 px-3 py-1.5 rounded-md uppercase tracking-wider">
