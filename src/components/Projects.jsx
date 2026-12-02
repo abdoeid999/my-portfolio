@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FolderGit2, X, Maximize2, Crosshair, Cpu, Wrench, Box } from "lucide-react";
+import { FolderGit2, X, Maximize2, Crosshair, Cpu, Wrench, Box, Play } from "lucide-react";
 import A1 from "../assets/A1.jpeg";
 import sc4 from "../assets/sc4.jpeg";
 import car1_g from "../assets/car1_g.jpeg";
@@ -30,18 +30,21 @@ const bentoProjects = [
         id: "p1",
         title: "Bionic & Prosthetic Hand",
         role: "Team Leader & Lead Designer",
-        summary: "EMG-controlled prosthetic hand designed for low-cost biomechanical restoration.",
+        summary: "EMG/EEG-controlled prosthetic hand, with a live machine-learning demo of its brain-signal controller.",
         description: "Spearheaded the design and assembly of a low-cost prosthetic hand controlled by EMG signals. Focused on restoring independence through biomechanical innovation and accessible technology.",
         achievements: [
             "Developed responsive myoelectric control algorithms for natural hand mimicking.",
             "Optimized for 3D printing to reduce manufacturing costs by 70%.",
-            "Presented formal technical proposal for biomechanical innovation."
+            "Presented formal technical proposal for biomechanical innovation.",
+            "Built NeuroGrip, a software version of the controller: a neural network decodes single-channel EEG (blinks, jaw clench, alpha waves) into grip commands in ~250 ms, with closed-loop force feedback so fragile objects aren't crushed."
         ],
         objectives: "Provide an accessible, lightweight prosthetic solution for amputees. Focus on lowering manufacturing costs using 3D printing while ensuring high responsiveness and natural mimicking of human hand biomechanics.",
         specs: "Controlled via non-invasive EMG/EEG sensors. Structured with custom 3D-printed materials for extended wearable comfort, integrated with advanced signal processing.",
-        tech: ["EMG Sensors", "Myoelectric Control", "3D Printing", "C/C++", "Biomechanics"],
+        tech: ["EEG / EMG", "Machine Learning", "Myoelectric Control", "3D Printing", "C/C++", "Biomechanics"],
         image: ZA,
         modalImage: A1,
+        demo: "/neurogrip/",
+        github: "https://github.com/ZiadEid-dev/neurogrip",
         spanClass: "md:col-span-2 lg:col-span-2 md:row-span-2", 
         icon: <Cpu size={24} />,
     },
@@ -180,6 +183,17 @@ export const Projects = () => {
                                 <p className="text-sm md:text-base text-slate-300 line-clamp-2 leading-relaxed mb-6 font-medium">
                                     {project.summary}
                                 </p>
+                                {project.demo && (
+                                    <a
+                                        href={project.demo}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-2 w-fit mb-5 px-3.5 py-2 rounded-xl bg-[#38BDF8] text-[#0B1215] text-sm font-bold hover:shadow-[0_0_20px_#38BDF8] transition-shadow"
+                                    >
+                                        <Play size={16} /> Try the EEG demo live
+                                    </a>
+                                )}
                                 
                                 <div className="flex flex-wrap gap-1.5 mt-auto">
                                     {project.tech.slice(0, 3).map((tech, i) => (
@@ -250,6 +264,32 @@ export const Projects = () => {
                                                 {selectedProject.role}
                                             </span>
                                         )}
+                                        {(selectedProject.demo || selectedProject.github) && (
+                                            <div className="flex flex-wrap gap-3 mt-6">
+                                                {selectedProject.demo && (
+                                                    <a
+                                                        href={selectedProject.demo}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="btn-primary inline-flex items-center gap-2"
+                                                    >
+                                                        <Play size={18} />
+                                                        Try Live Demo
+                                                    </a>
+                                                )}
+                                                {selectedProject.github && (
+                                                    <a
+                                                        href={selectedProject.github}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className={`${selectedProject.demo ? "btn-secondary" : "btn-primary"} inline-flex items-center gap-2`}
+                                                    >
+                                                        <GithubIcon size={20} />
+                                                        View Code on GitHub
+                                                    </a>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                     
                                     <div className="space-y-10 mb-12">
@@ -287,17 +327,6 @@ export const Projects = () => {
                                     </div>
                                     
                                     <div className="mt-auto pt-8 border-t border-white/5">
-                                        {selectedProject.github && (
-                                            <a
-                                                href={selectedProject.github}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="btn-primary inline-flex items-center gap-2 mb-6"
-                                            >
-                                                <GithubIcon size={20} />
-                                                View Code on GitHub
-                                            </a>
-                                        )}
                                         <div className="flex flex-wrap gap-2">
                                             {selectedProject.tech.map((tech, i) => (
                                                 <span key={i} className="text-[10px] font-bold text-[#38BDF8] bg-[#38BDF8]/5 border border-[#38BDF8]/10 px-3 py-1.5 rounded-md uppercase tracking-wider">

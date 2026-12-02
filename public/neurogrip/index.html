@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroGrip · EEG-Controlled Prosthetic Hand</title>
+  <meta name="description" content="Live demo: a neural network decodes single-channel EEG (blinks, jaw clench, alpha waves) into grip commands for a prosthetic hand with force feedback." />
+  <meta name="theme-color" content="#0B1215" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 16h6l3-8 4 16 4-12 3 4h8' fill='none' stroke='%2338BDF8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16h6l3-8 4 16 4-12 3 4h8" /></svg>
+      <div>
+        <h1>Neuro<span>Grip</span></h1>
+        <p>EEG-controlled prosthetic hand · single-channel brain-computer interface</p>
+      </div>
+    </div>
+    <div class="source" role="group" aria-label="Signal source">
+      <button id="srcSim" class="seg active">Simulator</button>
+      <button id="srcSerial" class="seg">NeuroSky sensor</button>
+      <span id="signal" class="chip">Simulated signal</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 1. Raw EEG -->
+    <section class="card eeg">
+      <div class="card-head">
+        <h2><b>1</b> Raw EEG · Fp1</h2>
+        <span class="muted">512 Hz · last 5 s</span>
+      </div>
+      <canvas id="eegCanvas" aria-label="Scrolling EEG signal"></canvas>
+      <div class="legend">
+        <span><i class="sw rest"></i>Rest</span>
+        <span><i class="sw blink"></i>Blink</span>
+        <span><i class="sw clench"></i>Jaw clench</span>
+        <span><i class="sw relax"></i>Relax (alpha)</span>
+      </div>
+    </section>
+
+    <!-- 2. Features -->
+    <section class="card bands">
+      <div class="card-head">
+        <h2><b>2</b> Frequency bands</h2>
+        <span class="muted">1 s window</span>
+      </div>
+      <div id="bandBars" class="bars"></div>
+      <p class="hint">Blinks are slow (delta), jaw clench is muscle noise (EMG 30–100 Hz), relaxing raises alpha (8–13 Hz).</p>
+    </section>
+
+    <!-- 3. ML -->
+    <section class="card ml">
+      <div class="card-head">
+        <h2><b>3</b> Neural network</h2>
+        <span id="latency" class="muted">–</span>
+      </div>
+      <div id="probBars" class="bars probs"></div>
+      <div class="decision">
+        <div>
+          <span class="label">Detected intent</span>
+          <strong id="intent">–</strong>
+        </div>
+        <div>
+          <span class="label">Confidence</span>
+          <strong id="conf">–</strong>
+        </div>
+      </div>
+      <div class="pipeline" aria-label="Processing pipeline">
+        <span>EEG</span><i></i><span>10 features</span><i></i><span>MLP 32·16</span><i></i><span>Controller</span><i></i><span>Hand</span>
+      </div>
+    </section>
+
+    <!-- 4. Hand -->
+    <section class="card hand">
+      <div class="card-head">
+        <h2><b>4</b> Prosthetic hand</h2>
+        <span id="command" class="cmd OPEN">OPEN</span>
+      </div>
+      <canvas id="handCanvas" aria-label="Prosthetic hand"></canvas>
+      <div class="hand-controls">
+        <label>Object
+          <select id="objectSel">
+            <option value="ball">Foam ball</option>
+            <option value="egg">Egg (fragile, 3 N)</option>
+            <option value="can">Soda can (12 N)</option>
+            <option value="none">No object</option>
+          </select>
+        </label>
+        <label class="switch"><input type="checkbox" id="feedbackChk" checked /><span></span>Force feedback</label>
+        <button id="resetObj" class="ghost">Reset object</button>
+      </div>
+    </section>
+
+    <!-- 5. Feedback -->
+    <section class="card feedback">
+      <div class="card-head">
+        <h2><b>5</b> Feedback loop</h2>
+        <span id="fbMode" class="muted">closed loop</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-head"><span>Grip force (fingertip sensor)</span><strong id="forceVal">0.0 N</strong></div>
+        <div class="track"><div id="forceBar" class="fill"></div><div id="forceTarget" class="target"></div><div id="forceLimit" class="limit"></div></div>
+        <div class="scale"><span>0</span><span>5</span><span>10</span><span>15 N</span></div>
+      </div>
+      <div class="haptic">
+        <div id="hapticDot" class="dot"></div>
+        <div>
+          <span class="label">Vibrotactile feedback to user</span>
+          <strong id="hapticVal">off</strong>
+        </div>
+      </div>
+      <canvas id="forceCanvas" class="spark" aria-label="Grip force history"></canvas>
+    </section>
+
+    <!-- Controls -->
+    <section class="card controls">
+      <div class="card-head">
+        <h2>Try it</h2>
+        <span class="muted" id="ctrlHint">Simulated user · press a key or button</span>
+      </div>
+      <div id="simButtons" class="btns">
+        <button data-ev="blink"><kbd>B</kbd> Blink<small>→ grip</small></button>
+        <button data-ev="clench"><kbd>C</kbd> Clench jaw<small>→ firm grip</small></button>
+        <button data-ev="relax"><kbd>R</kbd> Relax<small>→ open</small></button>
+        <button data-ev="eyemove"><kbd>E</kbd> Eye movement<small>distractor</small></button>
+        <label class="switch"><input type="checkbox" id="autoChk" /><span></span>Auto demo</label>
+      </div>
+      <div id="serialPanel" class="serial hidden">
+        <button id="connectBtn" class="primary">Connect NeuroSky / Arduino</button>
+        <label class="switch"><input type="checkbox" id="servoChk" /><span></span>Send commands to Arduino servo</label>
+        <p id="serialMsg" class="hint"></p>
+      </div>
+      <ol id="log" class="log"></ol>
+    </section>
+
+    <!-- Model card -->
+    <section class="card model">
+      <div class="card-head">
+        <h2>Model card</h2>
+        <span id="modelAcc" class="muted"></span>
+      </div>
+      <div id="confusion" class="confusion"></div>
+      <p class="hint" id="modelNote"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Built by <a href="https://ziadeid.vercel.app" target="_blank" rel="noreferrer">Ziad Eid</a> ·
+    <a href="https://github.com/ZiadEid-dev" target="_blank" rel="noreferrer">GitHub</a> ·
+    Research demo, not a medical device.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
